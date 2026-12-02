@@ -17,9 +17,10 @@
     const a = (d.app || []).find(x => x.cartella === cartella);
     if (a) bar.querySelector('.ast-n').textContent = 'App ' + a.numero;
     const s = d.sito || {};
-    if (/^https:\/\//.test(s.newsletter || '')) {
+    const nlHref = /^https:\/\//.test(s.newsletter_form || '') ? '../#newsletter' : (/^https:\/\//.test(s.newsletter || '') ? s.newsletter : '');
+    if (nlHref) {
       const nl = document.createElement('a');
-      nl.className = 'ast-nl'; nl.href = s.newsletter; nl.textContent = 'Ricevi ' + (s.newsletter_nome || 'le nuove app');
+      nl.className = 'ast-nl'; nl.href = nlHref; nl.textContent = 'Ricevi ' + (s.newsletter_nome || 'le nuove app');
       bar.querySelector('.ast-n').before(nl);
     }
   }).catch(() => {});
