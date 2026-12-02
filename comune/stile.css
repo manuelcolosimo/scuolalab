@@ -1,0 +1,14 @@
+/* Stile comune di Scuola Lab: lo caricano tutte le app.
+   Qui c'è solo la barra in alto: lo stile di ogni app resta dentro la sua cartella. */
+.ast-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(5vw,16px);border-bottom:1px solid light-dark(#dfe3e6,#2b3036);background:light-dark(#ffffff,#121417);font:600 15px/1.3 Overpass,system-ui,sans-serif}
+.ast-bar a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:light-dark(#15181b,#eef0f2);text-decoration:none}
+.ast-bar a:hover{text-decoration:underline}
+.ast-bar a:focus-visible{outline:3px solid #ffb400;outline-offset:2px;border-radius:6px}
+.ast-bar svg{width:26px;height:26px;flex:none}
+.ast-bar .ast-n{color:light-dark(#5b636b,#a7b0b8);font-weight:600;white-space:nowrap}
+
+.ast-bar .ast-r{display:flex;align-items:center;gap:14px}
+.ast-bar a.ast-nl{min-height:38px;padding:4px 14px;border-radius:999px;background:#ffcf4d;color:#15181b;font-weight:800}
+@media(max-width:520px){.ast-bar a.ast-nl{display:none}}
+body.proj .ast-bar{display:none}
+@media print{.ast-bar{display:none}}

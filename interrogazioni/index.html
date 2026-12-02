@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interrogazioni eque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rapido, imparziale, da proiettare davanti alla classe
+   IDEA: il biglietto estratto da un'urna: chi è uscito non rientra finché il giro non è finito
+   PICTURE: il biglietto giallo con il nome, grande, e la classe come file di banchi accanto
+   COLOUR and TYPE: bianco, grafite, giallo del semaforo come accento; Overpass come nell'App 1
+   LAYOUT: estrazione a sinistra, classe a destra; impostazioni sotto; su telefono tutto in colonna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181b,#eef0f2);--soft:light-dark(#5b636b,#a7b0b8);--line:light-dark(#dfe3e6,#2b3036);--panel:light-dark(#f2f4f5,#1b1f23);--yel:#ffb400;--grn:#1fae5b;--red:#e8251a;--tk:light-dark(#ffcf4d,#e0a300)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px;padding:24px max(5vw,16px) 0;max-width:1240px;margin:auto}
+.kicker{margin:0;color:var(--soft);font-size:14px}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+.priv{margin:0;color:var(--soft);font-size:14px;max-width:36em}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);max-width:1240px;margin:auto;padding:24px max(5vw,16px)}
+.draw{display:flex;flex-direction:column;gap:16px}
+.ticket{position:relative;background:var(--tk);color:#15181b;border-radius:22px;min-height:clamp(200px,30vw,300px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 24px;box-shadow:0 10px 0 color-mix(in srgb,var(--tk) 55%,#000)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:var(--bg)}
+.ticket::before{left:-17px}.ticket::after{right:-17px}
+.tlab{font-size:15px;font-weight:600;opacity:.75}
+.name{font-size:clamp(40px,7vw,84px);line-height:1;font-weight:800;margin:10px 0 6px;overflow-wrap:anywhere;text-wrap:balance}
+.name.spin{opacity:.6}
+.tsub{font-size:16px;font-weight:600;opacity:.75;min-height:1.5em}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.big{background:var(--ink);color:var(--bg);border-color:var(--ink);font-size:20px;padding:12px 28px;min-height:56px}
+.count{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.count b{font-size:clamp(34px,5vw,52px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.count span{color:var(--soft)}
+.bar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--grn);transition:width .4s}
+.cls{display:flex;flex-direction:column;gap:12px}
+.clshead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:6px 12px;font-weight:700;font-size:17px}
+.hint{margin:0;font-size:14px;color:var(--soft)}
+.desks{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.desk{min-height:52px;padding:8px 10px;text-align:left;border-radius:10px;font-weight:700;font-size:15px;line-height:1.2;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
+.desk small{font-weight:600;font-size:12px;color:var(--soft)}
+.desk.done{background:var(--panel);border-color:var(--panel);color:var(--soft)}
+.desk.done small{color:var(--grn)}
+.desk.abs{border-style:dashed;color:var(--soft);text-decoration:line-through}
+.desk.last{border-color:var(--ink);box-shadow:0 0 0 2px var(--yel)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft)}
+.ctrl{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px}
+.msg{min-height:1.5em;margin:0 0 12px;font-weight:600}
+.msg.err{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+fieldset{margin:0;border:0;background:var(--panel);border-radius:16px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+legend{float:left;padding:0;font-weight:800;font-size:17px}legend+*{clear:both}
+label{display:grid;gap:4px;font-size:15px}
+textarea{min-height:150px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px;resize:vertical}
+input[type=text],input[type=number]{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row label{flex:1 1 140px}
+.link{border:0;background:none;padding:10px 0;text-decoration:underline;color:var(--soft);justify-self:start}
+.note{font-size:14px;color:var(--soft);max-width:62em}
+.exit{display:none}
+body.proj .top,body.proj .ctrl,body.proj .cls{display:none}
+body.proj .stage{grid-template-columns:minmax(0,1fr);min-height:100vh;align-content:center;max-width:1100px}
+body.proj .name{font-size:clamp(56px,11vw,140px)}
+body.proj .exit{display:block;position:fixed;top:12px;right:12px;opacity:.6}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<link rel="stylesheet" href="../comune/stile.css">
+</head>
+<body>
+<header class="top">
+  <div><p class="kicker"><span data-sito>Scuola Lab</span> · App 2</p><h1>Interrogazioni eque</h1></div>
+  <p class="priv">Estrae solo chi non è ancora stato interrogato. I nomi restano su questo dispositivo: niente viene inviato. Puoi usare anche solo i numeri del registro.</p>
+</header>
+
+<main class="stage">
+  <section class="draw" aria-label="Estrazione">
+    <div class="ticket">
+      <span class="tlab" id="tlab">Pronto per estrarre</span>
+      <span class="name" id="name">?</span>
+      <span class="tsub" id="tsub"></span>
+    </div>
+    <div class="acts">
+      <button class="big" id="go">Estrai</button>
+      <button id="undo" disabled>Annulla estrazione</button>
+      <button id="proj">Proiezione</button>
+    </div>
+    <div class="count"><b id="left">0</b><span id="leftTxt">da interrogare</span></div>
+    <div class="bar" aria-hidden="true"><i id="barI"></i></div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section class="cls" aria-label="Classe">
+    <div class="clshead">
+      <select id="pick" aria-label="Classe"></select>
+      <button id="newRound">Nuovo giro</button>
+    </div>
+    <p class="hint">Tocca un alunno per segnarlo assente oggi: non verrà estratto finché non lo rimetti presente. Le assenze si azzerano da sole il giorno dopo.</p>
+    <div class="desks" id="desks"></div>
+    <div class="legend"><span>Contorno pieno: da interrogare</span><span>Grigio: già interrogato</span><span>Tratteggiato: assente</span></div>
+  </section>
+  <button class="exit" id="exit">Esci</button>
+</main>
+
+<section class="ctrl">
+  <div class="grid">
+    <fieldset>
+      <legend>Modifica la classe</legend>
+      <label>Nome della classe<input type="text" id="cName" maxlength="40"></label>
+      <label>Alunni, uno per riga<textarea id="cList" spellcheck="false"></textarea></label>
+      <div class="row"><button id="save">Salva la classe</button><button id="del" class="link">Elimina questa classe</button></div>
+    </fieldset>
+    <fieldset>
+      <legend>Nuova classe</legend>
+      <label>Nome della classe<input type="text" id="nName" maxlength="40" placeholder="Es. 2B"></label>
+      <div class="row">
+        <label>Solo numeri del registro, da 1 a<input type="number" id="nNum" min="2" max="40" value="22"></label>
+        <button id="mkNum">Crea con i numeri</button>
+      </div>
+      <button id="mkEmpty">Crea e scrivi i nomi</button>
+      <p class="hint">Con i numeri non serve scrivere nessun nome: in classe ognuno conosce il proprio numero del registro.</p>
+    </fieldset>
+  </div>
+  <p class="note">Ogni giro estrae tutti una volta sola, in ordine casuale. Quando tutti i presenti sono stati interrogati, «Nuovo giro» rimette tutti nell'urna. I dati restano solo in questo browser: se cambi dispositivo, la classe va ricreata.</p>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'astuccio-interrogazioni-v1';
+const today = () => new Date().toISOString().slice(0, 10);
+const SAMPLE = ['Alessandro','Sofia','Leonardo','Giulia','Mattia','Aurora','Francesco','Ginevra','Tommaso','Beatrice','Riccardo','Emma','Gabriele','Chiara','Lorenzo','Martina','Youssef','Camila','Davide','Alice','Samuele','Noemi'];
+const mkStudents = names => names.map(n => ({nome: n, fatto: false, assente: false, volte: 0}));
+let D = {cur: 0, giorno: today(), classi: [{nome: 'Classe di esempio', esempio: true, giro: 1, ultimo: null, studenti: mkStudents(SAMPLE)}]};
+let busy = false;
+
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.classi) && s.classi.length) D = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+if (D.giorno !== today()) { D.classi.forEach(c => c.studenti.forEach(s => s.assente = false)); D.giorno = today(); save(); }
+const C = () => D.classi[D.cur] || D.classi[0];
+
+const rnd = n => { const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= lim); return x % n; };
+const msg = (t, err) => { $('msg').textContent = t; $('msg').classList.toggle('err', !!err); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pool = () => C().studenti.filter(s => !s.fatto && !s.assente);
+
+function render() {
+  const c = C();
+  $('pick').innerHTML = D.classi.map((k, i) => `<option value="${i}"${i === D.cur ? ' selected' : ''}>${esc(k.nome)}</option>`).join('');
+  const done = c.studenti.filter(s => s.fatto).length, tot = c.studenti.length, left = tot - done;
+  $('left').textContent = left;
+  $('leftTxt').textContent = (left === 1 ? 'da interrogare' : 'da interrogare') + ' su ' + tot + ' · giro ' + c.giro;
+  $('barI').style.width = (tot ? done / tot * 100 : 0) + '%';
+  $('desks').innerHTML = c.studenti.map((s, i) => `<button class="desk${s.fatto ? ' done' : ''}${s.assente ? ' abs' : ''}${c.ultimo === i ? ' last' : ''}" data-i="${i}" aria-pressed="${s.assente}" aria-label="${esc(s.nome)}${s.fatto ? ', già interrogato' : ''}${s.assente ? ', assente' : ''}">${esc(s.nome)}<small>${s.assente ? 'assente' : s.fatto ? 'interrogato' : ''}</small></button>`).join('');
+  $('cName').value = c.nome; $('cList').value = c.studenti.map(s => s.nome).join('\n');
+  $('undo').disabled = c.ultimo == null || busy;
+  $('go').disabled = busy;
+  $('del').hidden = D.classi.length < 2;
+}
+
+function showIdle() {
+  const c = C(), p = pool().length;
+  if (c.ultimo != null && c.studenti[c.ultimo]) { $('tlab').textContent = 'Ultimo estratto'; $('name').textContent = c.studenti[c.ultimo].nome; $('tsub').textContent = ''; }
+  else { $('tlab').textContent = 'Pronto per estrarre'; $('name').textContent = '?'; $('tsub').textContent = p ? p + ' nell\'urna' : ''; }
+}
+
+function draw() {
+  if (busy) return;
+  const c = C(), p = pool();
+  if (!p.length) {
+    const absLeft = c.studenti.filter(s => !s.fatto && s.assente).length;
+    if (absLeft) msg('Restano solo assenti (' + absLeft + '): torneranno nell\'urna quando li segni presenti.');
+    else msg('Giro completato: tutti interrogati. Premi «Nuovo giro» per ricominciare.');
+    return;
+  }
+  const pickS = p[rnd(p.length)], idx = c.studenti.indexOf(pickS);
+  const finish = () => {
+    pickS.fatto = true; pickS.volte++; c.ultimo = idx; busy = false; save();
+    $('name').classList.remove('spin'); $('tlab').textContent = 'Tocca a';
+    $('name').textContent = pickS.nome;
+    const rest = pool().length; $('tsub').textContent = rest ? 'Ne restano ' + rest + ' nell\'urna' : 'Era l\'ultimo dell\'urna';
+    msg(''); render();
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || p.length === 1) { finish(); return; }
+  busy = true; render(); $('name').classList.add('spin'); $('tlab').textContent = 'Estrazione…'; $('tsub').textContent = '';
+  let n = 0; const steps = 16;
+  const tick = () => {
+    if (n >= steps) { finish(); return; }
+    $('name').textContent = p[rnd(p.length)].nome; n++;
+    setTimeout(tick, 50 + n * n * 1.1);
+  };
+  tick();
+}
+
+function undo() {
+  const c = C(); if (c.ultimo == null || busy) return;
+  const s = c.studenti[c.ultimo]; if (s) { s.fatto = false; s.volte = Math.max(0, s.volte - 1); }
+  msg((s ? s.nome : 'L\'alunno') + ' torna nell\'urna.'); c.ultimo = null; save(); render(); showIdle();
+}
+
+function parseList(t) { const seen = new Set(); return t.split('\n').map(x => x.trim()).filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 60); }
+
+$('go').addEventListener('click', draw);
+$('undo').addEventListener('click', undo);
+$('desks').addEventListener('click', e => {
+  const b = e.target.closest('.desk'); if (!b || busy) return;
+  const s = C().studenti[+b.dataset.i]; s.assente = !s.assente; save(); render();
+  if (!s.fatto) showIdle();
+});
+$('pick').addEventListener('change', e => { D.cur = +e.target.value; save(); msg(''); render(); showIdle(); });
+$('newRound').addEventListener('click', () => {
+  const c = C(); c.studenti.forEach(s => s.fatto = false); c.giro++; c.ultimo = null; save(); render(); showIdle(); msg('Giro ' + c.giro + ': tutti di nuovo nell\'urna.');
+});
+$('save').addEventListener('click', () => {
+  const c = C(), names = parseList($('cList').value);
+  if (names.length < 2) { msg('Servono almeno due alunni, uno per riga.', true); return; }
+  const old = new Map(c.studenti.map(s => [s.nome.toLowerCase(), s]));
+  c.studenti = names.map(n => old.get(n.toLowerCase()) || {nome: n, fatto: false, assente: false, volte: 0});
+  c.nome = $('cName').value.trim() || c.nome; c.esempio = false; c.ultimo = null; save(); render(); showIdle(); msg('Classe salvata.');
+});
+$('del').addEventListener('click', () => {
+  if (D.classi.length < 2) return;
+  if ($('del').dataset.sure !== '1') { $('del').dataset.sure = '1'; $('del').textContent = 'Tocca ancora per eliminare'; setTimeout(() => { $('del').dataset.sure = ''; $('del').textContent = 'Elimina questa classe'; }, 4000); return; }
+  const nome = C().nome; D.classi.splice(D.cur, 1); D.cur = 0; $('del').dataset.sure = ''; $('del').textContent = 'Elimina questa classe'; save(); render(); showIdle(); msg('Classe «' + nome + '» eliminata.');
+});
+const addClass = (nome, studenti) => {
+  D.classi = D.classi.filter(k => !k.esempio);
+  D.classi.push({nome, giro: 1, ultimo: null, studenti}); D.cur = D.classi.length - 1; save(); render(); showIdle();
+};
+$('mkNum').addEventListener('click', () => {
+  const n = Math.max(2, Math.min(40, Math.round(+$('nNum').value || 0)));
+  addClass($('nName').value.trim() || 'Nuova classe', mkStudents(Array.from({length: n}, (_, i) => String(i + 1))));
+  $('nName').value = ''; msg('Classe creata con i numeri da 1 a ' + n + '.');
+});
+$('mkEmpty').addEventListener('click', () => {
+  addClass($('nName').value.trim() || 'Nuova classe', mkStudents(['Alunno 1', 'Alunno 2']));
+  $('nName').value = ''; msg('Classe creata: scrivi i nomi, uno per riga, e premi «Salva la classe».');
+  $('cList').focus(); $('cList').select();
+});
+$('proj').addEventListener('click', async () => { document.body.classList.add('proj'); try { await document.documentElement.requestFullscreen(); } catch (e) {} });
+const exitProj = () => { document.body.classList.remove('proj'); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} };
+$('exit').addEventListener('click', exitProj);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) document.body.classList.remove('proj'); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') exitProj();
+  if ((e.key === ' ' || e.key === 'Enter') && document.body.classList.contains('proj')) { e.preventDefault(); draw(); }
+});
+
+render(); showIdle();
+if (C().esempio) msg('Questa è una classe di esempio con nomi inventati: creane una tua qui sotto.');
+}
+</script>
+<script src="../comune/comune.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "sito": {
+    "nome": "Scuola Lab",
+    "payoff": "Miglioro la scuola italiana, un'app alla volta.",
+    "autore": "Prof. Manuel Colosimo",
+    "newsletter_nome": "La Campanella",
+    "newsletter": "",
+    "modulo_contatto": "",
+    "instagram": "",
+    "tiktok": "",
+    "youtube": ""
+  },
+  "app": [
+    {
+      "numero": 1,
+      "cartella": "semaforo",
+      "nome": "Semaforo del rumore",
+      "problema": "Ragazzi… silenzio!",
+      "descrizione": "Un semaforo che ascolta la classe: verde, giallo, rosso. Conta i minuti di silenzio di fila e non registra niente.",
+      "per": [
+        "docenti"
+      ],
+      "categoria": "Gestione della classe",
+      "data": "2026-12-02"
+    },
+    {
+      "numero": 2,
+      "cartella": "interrogazioni",
+      "nome": "Interrogazioni eque",
+      "problema": "Prof, interroga sempre me!",
+      "descrizione": "Estrae solo chi non è ancora stato interrogato. Gli assenti si escludono con un tocco. Funziona anche con i soli numeri del registro.",
+      "per": [
+        "docenti"
+      ],
+      "categoria": "Gestione della classe",
+      "data": "2026-12-02"
+    }
+  ]
+}

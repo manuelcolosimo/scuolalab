@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scuola Lab · app per la scuola</title>
+<meta name="description" content="App gratuite per docenti e studenti. Ognuna risolve un solo problema della scuola, bene.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%23ffb400'/%3E%3Cpath d='M13 7h6M14 7v7l-6 10a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V7' fill='none' stroke='%2315181b' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: concreto e un po' ironico, come il prof che lo firma
+   IDEA: il laboratorio del prof: ogni app è uno strumento con la sua etichetta e il suo numero
+   PICTURE: l'ultima app uscita, come un biglietto giallo grande accanto al titolo; sotto, gli strumenti in fila
+   COLOUR and TYPE: bianco, grafite, giallo del semaforo come colore guida; Overpass come in tutte le app
+   LAYOUT: titolo e ultima uscita in prima schermata, poi ricerca e filtri, poi la griglia; chiusura scura */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181b,#eef0f2);--soft:light-dark(#5b636b,#a7b0b8);--line:light-dark(#dfe3e6,#2b3036);--panel:light-dark(#f2f4f5,#1b1f23);--yel:#ffb400;--tk:light-dark(#ffcf4d,#e0a300);--red:#e8251a;--grn:#1fae5b;--dark:#15181b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;text-decoration:none}
+.brand svg{width:40px;height:40px}
+.by{color:var(--soft);font-size:14px;font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding-block:clamp(16px,4vw,48px) clamp(28px,4vw,56px)}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;text-wrap:balance}
+.lead{margin:16px 0 0;font-size:clamp(17px,1.6vw,19px);color:var(--soft);max-width:34em}
+.stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:22px;font-weight:700}
+.stats span{display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ticket{position:relative;display:block;text-decoration:none;background:var(--tk);color:#15181b;border-radius:24px;padding:26px 30px 24px;box-shadow:0 10px 0 color-mix(in srgb,var(--tk) 55%,#000);transition:transform .2s}
+.ticket:hover{transform:translateY(-3px)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:var(--bg)}
+.ticket::before{left:-17px}.ticket::after{right:-17px}
+.tk-top{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:700;opacity:.8}
+.tk-q{margin:18px 0 6px;font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:800;text-wrap:balance}
+.tk-name{font-size:18px;font-weight:700}
+.tk-go{display:inline-flex;margin-top:18px;background:#15181b;color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-height:44px;align-items:center}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:8px 18px;border-top:1px solid var(--line);padding-top:24px}
+.search{flex:1 1 240px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:6px 12px;font-weight:700}
+.count{margin:0 0 14px;color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px;padding-bottom:56px}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 16px;align-content:start;padding:18px;border:2px solid var(--line);border-radius:20px;text-decoration:none;background:var(--bg);transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px)}
+.card img{grid-row:span 3;width:72px;height:72px;border-radius:18px;background:var(--panel)}
+.num{font-size:13px;font-weight:800;color:var(--soft);letter-spacing:.02em}
+.card h2{margin:0;font-size:21px;line-height:1.15;font-weight:800}
+.q{margin:0;font-size:15px;font-weight:700;color:var(--soft)}
+.desc{grid-column:1/-1;margin:10px 0 0;font-size:15px}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel)}
+.empty{grid-column:1/-1;padding:28px;border:2px dashed var(--line);border-radius:20px;text-align:center}
+.empty button{margin-top:10px;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.err{color:var(--red);font-weight:700}
+.foot{background:var(--dark);color:#eef0f2;padding-block:clamp(32px,5vw,56px)}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.foot h2{margin:0;font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800;text-wrap:balance}
+.foot p{margin:10px 0 0;color:#a7b0b8;max-width:36em}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid #3a4047;text-decoration:none;font-weight:700}
+.links a.main{background:var(--yel);border-color:var(--yel);color:#15181b}
+.small{font-size:13px;color:#a7b0b8;grid-column:1/-1;margin:0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.foot .wrap{grid-template-columns:minmax(0,1fr)}.links{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.ticket,.card{transition:none}.ticket:hover,.card:hover{transform:none}}
+
+.navr{display:flex;align-items:center;gap:16px}
+.navr a{font-weight:700;font-size:15px;text-decoration:none}.navr a:hover{text-decoration:underline}
+.nl{background:#ffcf4d;color:#15181b;padding-block:clamp(40px,6vw,80px);overflow:hidden}
+.nl-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.nl-k{margin:0;font-weight:700;font-size:15px;opacity:.75}
+.nl h2{margin:6px 0 0;font-size:clamp(40px,6vw,64px);line-height:1;font-weight:800;letter-spacing:-.01em}
+.nl-lead{margin:16px 0 0;font-size:clamp(18px,1.8vw,21px);max-width:28em}
+.nl-list{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.nl-list li{display:flex;gap:12px;align-items:center;font-weight:700}
+.nl-list li::before{content:"";flex:none;width:26px;height:26px;border-radius:50%;background:#15181b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23ffcf4d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.nl-btn{display:inline-flex;align-items:center;gap:10px;margin-top:28px;min-height:56px;padding:12px 28px;border-radius:14px;background:#15181b;color:#fff;font-size:19px;font-weight:800;text-decoration:none;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .15s}
+.nl-btn:hover{transform:translateY(-2px)}
+.nl-btn.off{background:transparent;color:#15181b;border:2px dashed #15181b;box-shadow:none;cursor:default}
+.nl-btn.off:hover{transform:none}
+.nl-small{margin:12px 0 0;font-size:14px;opacity:.8}
+.nl-pic{position:relative;padding:28px 10px 10px}
+.mail{position:relative;background:#fff;border-radius:20px;box-shadow:0 24px 50px rgba(21,24,27,.18),0 2px 0 rgba(21,24,27,.08);padding:0 0 22px;transform:rotate(-2deg);color:#15181b}
+.mail-top{display:flex;gap:6px;padding:14px 18px;border-bottom:1px solid #e6e8ea}.mail-top i{width:10px;height:10px;border-radius:50%;background:#dfe3e6}
+.mail-h{padding:14px 22px 4px;font-size:14px;color:#5b636b;display:grid;gap:2px}
+.mail-h b{color:#15181b}
+.mail-s{margin:8px 22px 0;font-size:20px;line-height:1.2;font-weight:800;text-wrap:balance}
+.mail-app{display:flex;gap:14px;align-items:center;margin:16px 22px 0;padding:14px;border-radius:14px;background:#f2f4f5}
+.mail-app img{width:56px;height:56px;border-radius:14px;flex:none}
+.mail-app b{display:block;font-size:17px}.mail-app span{font-size:14px;color:#5b636b}
+.mail-go{display:inline-block;margin:14px 22px 0;padding:8px 16px;border-radius:10px;background:#15181b;color:#fff;font-weight:700;font-size:14px}
+.mail-p{margin:14px 22px 0;font-size:14px;color:#5b636b}
+.bell{position:absolute;top:-6px;right:-4px;width:104px;height:104px;transform:rotate(14deg);filter:drop-shadow(0 10px 14px rgba(21,24,27,.25))}
+@media(max-width:760px){.nl-in{grid-template-columns:minmax(0,1fr)}.bell{width:84px;height:84px}}
+@media(prefers-reduced-motion:reduce){.nl-btn{transition:none}}
+
+.pro{background:var(--dark);color:#eef0f2;padding-block:clamp(44px,6vw,84px)}
+.pro-k{margin:0;font-weight:700;font-size:15px;color:#ffcf4d}
+.pro h2{margin:8px 0 0;font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:800;max-width:18em;text-wrap:balance}
+.pro-lead{margin:16px 0 0;font-size:clamp(17px,1.7vw,20px);color:#c9d0d6;max-width:40em}
+.pro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:32px}
+.pro-c{background:#1f2428;border:1px solid #2f353b;border-radius:20px;padding:22px}
+.pro-c svg{width:44px;height:44px}
+.pro-c h3{margin:12px 0 6px;font-size:20px;font-weight:800}
+.pro-c p{margin:0;color:#c9d0d6;font-size:15px}
+.pro-ex{margin:26px 0 0;font-size:15px;color:#c9d0d6;max-width:60em}
+.pro-ex b{color:#fff}
+.pro-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px}
+.pro-btn{display:inline-flex;align-items:center;min-height:56px;padding:12px 26px;border-radius:14px;background:#ffcf4d;color:#15181b;font-size:18px;font-weight:800;text-decoration:none}
+.pro-btn.sec{background:transparent;color:#fff;border:2px solid #3a4047}
+.pro-mail{font-weight:700;color:#fff}
+.pro-note{margin:14px 0 0;font-size:14px;color:#a7b0b8}
+.foot{border-top:1px solid #2b3036}
+
+.pro-ben{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.pro-c{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 16px;align-content:start}
+.pro-c svg{grid-row:span 2}
+.pro-c h3{margin:2px 0 4px}
+.pro-c ul{grid-column:2;margin:10px 0 0;padding-left:18px;color:#c9d0d6;font-size:15px;display:grid;gap:4px}
+.pro-h{margin:44px 0 0;font-size:22px;font-weight:800}
+.pro-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pro-tags span{padding:7px 14px;border-radius:999px;border:1px solid #3a4047;background:#1b1f23;font-weight:700;font-size:15px}
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:st}
+.steps li{position:relative;padding:18px 18px 18px;border-top:4px solid #ffcf4d;background:#1b1f23;border-radius:0 0 16px 16px;counter-increment:st}
+.steps li::before{content:counter(st);display:block;font-size:34px;font-weight:800;line-height:1;color:#ffcf4d;margin-bottom:8px}
+.steps b{display:block;font-size:17px}
+.steps span{color:#c9d0d6;font-size:15px}
+.pro-box{margin-top:44px;display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:20px;align-items:center;padding:26px 28px;border-radius:22px;background:#ffcf4d;color:#15181b}
+.pro-box h3{margin:0;font-size:clamp(22px,2.6vw,28px);line-height:1.15;font-weight:800}
+.pro-box p{margin:8px 0 0;font-size:15px}
+.pro-box .pro-btn{background:#15181b;color:#fff}
+.pro-box .pro-btn.off{background:transparent;color:#15181b;border:2px dashed #15181b}
+.foot-btn{display:inline-flex;align-items:center;min-height:52px;padding:10px 22px;border-radius:14px;background:#ffcf4d;color:#15181b;font-weight:800;text-decoration:none}
+.foot-btn.off{background:transparent;color:#eef0f2;border:2px dashed #3a4047}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.pro-ben{grid-template-columns:minmax(0,1fr)}.pro-box{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="wrap nav">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="#ffb400"/><path d="M13 7h6M14 7v7l-6 10a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V7" fill="none" stroke="#15181b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.6 21h10.8l1.6 3H9z" fill="#15181b"/></svg><span id="siteName">Scuola Lab</span></a>
+  <span class="navr"><a href="#scuole">Per le scuole</a><a href="#newsletter">Newsletter</a><span class="by" id="by">by Prof. Manuel Colosimo</span></span>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1 id="payoff">Miglioro la scuola italiana, un'app alla volta.</h1>
+      <p class="lead">App gratuite per docenti e studenti. Ognuna risolve un solo problema della scuola, e lo risolve bene. Si aprono dal browser, su LIM, computer e tablet.</p>
+      <div class="stats"><span><i class="dot" style="background:var(--red)"></i><span><b id="nApp">0</b> app finora</span></span><span><i class="dot" style="background:var(--yel)"></i>Senza registrazione</span><span><i class="dot" style="background:var(--grn)"></i>Niente dati inviati</span></div>
+    </div>
+    <div id="latest"></div>
+  </section>
+
+  <section class="wrap" aria-label="Tutte le app">
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="Cerca un problema: rumore, verifiche, lettura…" aria-label="Cerca">
+      <div class="chips" id="per" role="group" aria-label="Per chi">
+        <button class="chip" data-v="" aria-pressed="true">Tutte</button>
+        <button class="chip" data-v="docenti" aria-pressed="false">Per docenti</button>
+        <button class="chip" data-v="studenti" aria-pressed="false">Per studenti</button>
+      </div>
+      <select id="cat" aria-label="Categoria"><option value="">Tutte le categorie</option></select>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<section class="pro" id="scuole" aria-labelledby="proT">
+  <div class="wrap">
+    <p class="pro-k">Per scuole, dirigenti e docenti</p>
+    <h2 id="proT">La tua scuola ha un problema che nessuna app risolve ancora?</h2>
+    <p class="pro-lead">Progetto app dedicate alla tua scuola, costruite sui vostri processi e sulle vostre classi. Il risultato: didattica migliore, più inclusione e ore di lavoro restituite a chi insegna.</p>
+
+    <div class="pro-ben">
+      <div class="pro-c"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffcf4d"/><circle cx="22" cy="13" r="3.5" fill="none" stroke="#15181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19h20M22 19v7M22 26l-5 8M22 26l5 8" fill="none" stroke="#15181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>App dedicate e inclusive</h3><p>Pensate per la tua scuola e per tutti gli studenti, non adattate da un prodotto generico.</p>
+        <ul><li>Supporti per alunni con DSA e BES: caratteri leggibili, sintesi vocale, passi guidati</li><li>Percorsi per alunni stranieri con lingue ponte</li><li>Pronte per LIM, computer e tablet, senza installare nulla</li></ul></div>
+      <div class="pro-c"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffcf4d"/><path d="M10 17l12-6 12 6-12 6z" fill="none" stroke="#15181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 20v6c0 2 3 4 6 4s6-2 6-4v-6M34 17v7" fill="none" stroke="#15181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Una didattica di qualità più alta</h3><p>Strumenti che rendono le lezioni più attive e misurabili.</p>
+        <ul><li>Esercizi con feedback immediato e livelli progressivi</li><li>Giochi didattici e laboratori virtuali</li><li>Rubriche e osservazioni per valutare le competenze</li></ul></div>
+      <div class="pro-c"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffcf4d"/><circle cx="22" cy="23" r="11" fill="none" stroke="#15181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 17v6l4 3M19 9h6" fill="none" stroke="#15181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Ore risparmiate sulla burocrazia</h3><p>Le attività ripetitive e tediose diventano procedure guidate di pochi minuti.</p>
+        <ul><li>Verbali, PDP e documenti compilati a più mani e generati in automatico</li><li>Sostituzioni, prenotazioni di aule e laboratori, uscite didattiche</li><li>Moduli e richieste interne senza carta e senza fogli da ricopiare</li></ul></div>
+      <div class="pro-c"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffcf4d"/><path d="M22 9l11 4v8c0 7-5 12-11 14-6-2-11-7-11-14v-8z" fill="none" stroke="#15181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 22l4 4 7-7" fill="none" stroke="#15181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Dati al sicuro, strumenti che già avete</h3><p>Le soluzioni lavorano dentro gli strumenti della scuola, quando possibile.</p>
+        <ul><li>Integrazione con Google Workspace e file pronti per il registro elettronico</li><li>Dati personali trattati con la scuola e il suo DPO</li><li>Formazione pratica per i docenti e assistenza dopo la consegna</li></ul></div>
+    </div>
+
+    <h3 class="pro-h">Cosa possiamo costruire per la tua scuola</h3>
+    <div class="pro-tags"><span>Compilazione di PDP e PEI</span><span>Verbali dei consigli</span><span>Portale sostituzioni</span><span>Prenotazione aule e laboratori</span><span>Gestione mensa e bar</span><span>Uscite didattiche e autorizzazioni</span><span>Orientamento in terza media</span><span>Italiano per alunni stranieri</span><span>Esercizi per DSA</span><span>Archivio dei lavori degli studenti</span><span>Giochi didattici per materia</span><span>Automazioni Google Workspace</span></div>
+
+    <h3 class="pro-h">Come funziona</h3>
+    <ol class="steps">
+      <li><b>Mi racconti il problema</b><span>Compili il modulo in due minuti: chi lo vive, quanto tempo costa oggi.</span></li>
+      <li><b>Lo analizziamo insieme</b><span>Una chiacchierata conoscitiva per capire se un'app è davvero la soluzione giusta.</span></li>
+      <li><b>Prototipo da provare</b><span>Una prima versione funzionante, testata con i docenti e le classi.</span></li>
+      <li><b>Consegna e formazione</b><span>L'app definitiva, la formazione per il collegio e l'assistenza.</span></li>
+    </ol>
+
+    <p class="pro-ex"><b>Già realizzati per una scuola secondaria:</b> compilazione a più mani dei PDP con il file pronto per il registro elettronico, e un portale interno per sostituzioni e informazioni utili.</p>
+
+    <div class="pro-box">
+      <div><h3>Raccontami il problema della tua scuola</h3><p>Un modulo semplice, due minuti. Ti ricontatto per una prima chiacchierata, senza impegno.</p></div>
+      <a class="pro-btn off js-form" aria-disabled="true">Modulo in arrivo</a>
+    </div>
+  </div>
+</section>
+
+<section class="nl" id="newsletter" aria-labelledby="nlT">
+  <div class="wrap nl-in">
+    <div>
+      <p class="nl-k">La newsletter di <span class="js-sito">Scuola Lab</span></p>
+      <h2 id="nlT">La Campanella</h2>
+      <p class="nl-lead">Una mail a settimana con le app nuove, pronte da usare in classe il giorno dopo.</p>
+      <ul class="nl-list">
+        <li>La nuova app, con il link diretto</li>
+        <li>Come usarla in una lezione vera</li>
+        <li>Il prossimo problema da risolvere, scelto da voi</li>
+      </ul>
+      <a class="nl-btn off" id="nlBtn" aria-disabled="true">Iscrizioni in apertura</a>
+      <p class="nl-small" id="nlSmall">Gratis e senza spam. Ti cancelli con un clic.</p>
+    </div>
+    <div class="nl-pic" aria-hidden="true">
+      <div class="mail">
+        <div class="mail-top"><i></i><i></i><i></i></div>
+        <div class="mail-h"><span>Da: <b id="mFrom">Prof. Manuel Colosimo</b></span><span>Oggetto: La Campanella</span></div>
+        <p class="mail-s" id="mSubj">Problema risolto: ecco l'app di questa settimana</p>
+        <div class="mail-app"><img id="mImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><b id="mApp">Nuova app</b><span id="mDesc">Pronta per la LIM</span></div></div>
+        <span class="mail-go">Apri l'app</span>
+        <p class="mail-p">Il prossimo problema? Rispondi a questa mail.</p>
+      </div>
+      <svg class="bell" viewBox="0 0 100 100"><path d="M50 12c-4 0-7 3-7 7v2c-13 3-21 15-21 29v14l-8 10v4h72v-4l-8-10V50c0-14-8-26-21-29v-2c0-4-3-7-7-7z" fill="#15181b"/><path d="M50 16c-2.4 0-4 1.6-4 4v3.4C34 25.6 26 36 26 50v15.4L19.6 74h60.8L74 65.4V50c0-14-8-24.4-20-26.6V20c0-2.4-1.6-4-4-4z" fill="#ffb400"/><path d="M34 50c0-9 5-16 12-18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/><circle cx="50" cy="84" r="8" fill="#15181b"/></svg>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <h2>Hai un problema da risolvere a scuola?</h2>
+      <p>Raccontamelo nel modulo o nei commenti dei miei video: la prossima app potrebbe nascere dalla tua classe.</p>
+      <p style="margin-top:18px"><a class="foot-btn off js-form" aria-disabled="true">Modulo in arrivo</a></p>
+    </div>
+    <div class="links" id="links"></div>
+    <p class="small" id="copy"></p>
+  </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => String(s || '').replace(/[^a-z0-9-]/gi, '');
+const PER = {docenti: 'Docenti', studenti: 'Studenti'};
+let APPS = [], F = {q: '', per: '', cat: ''};
+
+function card(a) {
+  const dir = slug(a.cartella);
+  const tags = [...(a.per || []).map(p => PER[p] || p), a.categoria].filter(Boolean);
+  return `<a class="card" href="${dir}/">
+    <img src="${dir}/icona.svg" alt="" width="72" height="72" onerror="this.style.visibility='hidden'">
+    <span class="num">APP ${esc(a.numero)}</span>
+    <h2>${esc(a.nome)}</h2>
+    <p class="q">«${esc(a.problema)}»</p>
+    <p class="desc">${esc(a.descrizione)}</p>
+    <div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+  </a>`;
+}
+
+function render() {
+  const q = F.q.trim().toLowerCase();
+  const list = APPS.filter(a =>
+    (!F.per || (a.per || []).includes(F.per)) &&
+    (!F.cat || a.categoria === F.cat) &&
+    (!q || [a.nome, a.problema, a.descrizione, a.categoria].join(' ').toLowerCase().includes(q)));
+  $('count').textContent = list.length === APPS.length ? 'Tutte le app, dalla più recente' : list.length + ' app su ' + APPS.length;
+  $('grid').innerHTML = list.length ? list.map(card).join('') :
+    '<div class="empty"><b>Nessuna app per questa ricerca.</b><br>Forse è il prossimo problema da risolvere: scrivimelo nei commenti.<br><button id="reset">Mostra tutte le app</button></div>';
+  const r = $('reset'); if (r) r.addEventListener('click', () => { F = {q: '', per: '', cat: ''}; $('q').value = ''; $('cat').value = ''; syncChips(); render(); });
+}
+
+function syncChips() { for (const b of $('per').children) b.setAttribute('aria-pressed', b.dataset.v === F.per); }
+
+function setup(d) {
+  const s = d.sito || {};
+  if (s.nome) { $('siteName').textContent = s.nome; document.title = s.nome + ' · app per la scuola'; }
+  if (s.payoff) $('payoff').textContent = s.payoff;
+  if (s.autore) { $('by').textContent = 'by ' + s.autore; $('copy').textContent = (s.nome || 'Scuola Lab') + ' è un progetto di ' + s.autore + '. App gratuite, senza pubblicità.'; }
+  document.querySelectorAll('.js-sito').forEach(e => { e.textContent = s.nome || 'Scuola Lab'; });
+  const nlName = s.newsletter_nome || 'La Campanella';
+  $('nlT').textContent = nlName;
+  if (s.autore) $('mFrom').textContent = s.autore;
+  const nlOn = /^https:\/\//.test(s.newsletter || '');
+  const nb = $('nlBtn');
+  if (nlOn) { nb.href = s.newsletter; nb.classList.remove('off'); nb.removeAttribute('aria-disabled'); nb.textContent = 'Iscriviti gratis'; }
+  else $('nlSmall').textContent = 'Le iscrizioni aprono a breve: seguimi sui social per non perdere il via.';
+  const form = /^https:\/\//.test(s.modulo_contatto || '') ? s.modulo_contatto : '';
+  document.querySelectorAll('.js-form').forEach(a => {
+    if (!form) return;
+    a.href = form; a.classList.remove('off'); a.removeAttribute('aria-disabled');
+    a.textContent = a.classList.contains('foot-btn') ? 'Raccontami il problema' : 'Compila il modulo';
+  });
+  const L = [['newsletter', 'Ricevi ' + nlName, true], ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']];
+  $('links').innerHTML = L.filter(([k]) => /^https:\/\//.test(s[k] || '')).map(([k, t, m]) => `<a href="${esc(s[k])}"${m ? ' class="main"' : ''}>${t}</a>`).join('');
+  APPS = (d.app || []).filter(a => a && a.cartella && !a.nascosta).sort((a, b) => (b.numero || 0) - (a.numero || 0));
+  $('nApp').textContent = APPS.length;
+  for (const b of $('per').children) if (b.dataset.v) b.hidden = !APPS.some(a => (a.per || []).includes(b.dataset.v));
+  const cats = [...new Set(APPS.map(a => a.categoria).filter(Boolean))].sort();
+  $('cat').innerHTML = '<option value="">Tutte le categorie</option>' + cats.map(c => `<option>${esc(c)}</option>`).join('');
+  const l = APPS[0];
+  if (l) { $('mSubj').textContent = 'Problema n. ' + l.numero + ' risolto: «' + l.problema + '»'; $('mApp').textContent = l.nome; $('mDesc').textContent = (l.categoria || 'Pronta per la LIM'); $('mImg').src = slug(l.cartella) + '/icona.svg'; }
+  $('latest').innerHTML = l ? `<a class="ticket" href="${slug(l.cartella)}/"><span class="tk-top"><span>Ultima uscita</span><span>APP ${esc(l.numero)}</span></span><p class="tk-q">«${esc(l.problema)}»</p><span class="tk-name">${esc(l.nome)}</span><br><span class="tk-go">Apri l'app</span></a>` : '';
+  render();
+}
+
+$('q').addEventListener('input', e => { F.q = e.target.value; render(); });
+$('cat').addEventListener('change', e => { F.cat = e.target.value; render(); });
+$('per').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; F.per = b.dataset.v; syncChips(); render(); });
+
+fetch('app.json', {cache: 'no-cache'})
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(setup)
+  .catch(() => { $('grid').innerHTML = '<p class="err">Non riesco a leggere l\'elenco delle app (app.json). Se hai aperto il file dal computer, prova dal sito pubblicato; altrimenti controlla che app.json non abbia virgole o virgolette fuori posto.</p>'; });
+}
+</script>
+</body>
+</html>
